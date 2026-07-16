@@ -1,0 +1,31 @@
+# Single hostname for the whole system. Set this to whatever private name
+# resolves over the tailnet (e.g. a MagicDNS name from Tailscale) — this is
+# intentionally NOT a public DNS record.
+{$FAMILY_HOSTNAME:family.internal} {
+
+	# Kiosk dashboard — the default "today" view, served at the root.
+	# Points at whatever serves the kiosk app once it exists.
+	handle / {
+		respond "kiosk dashboard placeholder" 200
+	}
+
+	# Each mini-app gets a subpath, not a subdomain, so there's one
+	# certificate and the tailnet access rule only needs to cover one host.
+	# Uncomment and point at the right service as each bucket is built:
+
+	# handle_path /chores/* {
+	# 	reverse_proxy chores:8080
+	# }
+
+	# handle_path /calendar/* {
+	# 	reverse_proxy calendar:8080
+	# }
+
+	# handle_path /documents/* {
+	# 	reverse_proxy documents:8080
+	# }
+
+	log {
+		output file /data/access.log
+	}
+}

@@ -1,0 +1,36 @@
+version: "3.9"
+
+# Runs on the Raspberry Pi 5 (16GB). The NAS is not part of this compose
+# file — it's mounted storage, not a compute node.
+#
+# Tailscale is installed at the OS level on the Pi (apt install tailscale),
+# not containerized here — it needs host networking to work cleanly as the
+# access layer for everything below it.
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    # Caddy only needs to be reachable over the tailnet — no need to
+    # forward these ports on the home router.
+
+  # Mini-app services get added here one at a time as they're built.
+  # Each should be a small static-file server (or equivalent) that Caddy
+  # routes to as a subpath under the single hostname. See apps/README.md
+  # for the convention each mini-app follows.
+  #
+  # example:
+  # chores:
+  #   build: ./apps/chores
+  #   restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
